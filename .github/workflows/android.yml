@@ -25,14 +25,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Descomprimir Parte 5
+      - name: Comprobar archivo ZIP
         run: |
-          unzip AnimePlay_Parte5.zip -d proyecto
+          echo "Archivos de la raíz:"
+          ls -lah
+          test -f AnimePlay_Parte7_Optimizado.zip || { echo "No se encuentra AnimePlay_Parte7_Optimizado.zip en la raíz del repositorio."; exit 1; }
 
-      - name: Comprobar estructura
+      - name: Descomprimir proyecto
+        run: unzip -q AnimePlay_Parte7_Optimizado.zip -d proyecto
+
+      - name: Comprobar estructura Gradle
         run: |
-          ls -la proyecto/AnimePlay_Parte1
-          ls -la proyecto/AnimePlay_Parte1/app
+          test -f proyecto/AnimePlay_Parte1/settings.gradle.kts
+          test -f proyecto/AnimePlay_Parte1/app/build.gradle.kts
 
       - name: Compilar APK
         run: |
@@ -42,5 +47,6 @@ jobs:
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: AnimePlay-APK
+          name: AnimePlay-0.7.0-APK
           path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
