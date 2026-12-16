@@ -27,7 +27,7 @@ jobs:
 
       - name: Descomprimir proyecto
         run: |
-          unzip AnimePlay_Parte2.zip -d proyecto
+          unzip AnimePlay_Parte4.zip -d proyecto
 
       - name: Corregir configuración Java y Kotlin
         run: |
