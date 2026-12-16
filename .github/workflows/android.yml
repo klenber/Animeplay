@@ -25,31 +25,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Descomprimir proyecto
+      - name: Comprobar archivos
         run: |
-          unzip AnimePlay_Parte4.zip -d proyecto
-
-      - name: Corregir configuración Java y Kotlin
-        run: |
-          FILE="proyecto/AnimePlay_Parte1/app/build.gradle.kts"
-
-          sed -i '/buildFeatures {/i\
-              compileOptions {\
-                  sourceCompatibility = JavaVersion.VERSION_17\
-                  targetCompatibility = JavaVersion.VERSION_17\
-              }\
-              kotlinOptions {\
-                  jvmTarget = "17"\
-              }\
-          ' "$FILE"
+          ls -la
+          ls -la AnimePlay_Parte1
 
       - name: Compilar APK
         run: |
-          cd proyecto/AnimePlay_Parte1
+          cd AnimePlay_Parte1
           gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: AnimePlay-APK
-          path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
+          path: AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
