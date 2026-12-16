@@ -1,0 +1,36 @@
+name: AnimePlay APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Descomprimir ZIP
+        run: |
+          unzip AnimePlay_Parte2.zip -d proyecto
+
+      - name: Compilar APK
+        run: |
+          cd proyecto/AnimePlay_Parte1
+          gradle assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnimePlay-APK
+          path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
