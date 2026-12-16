@@ -25,22 +25,19 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Descomprimir proyecto
-        run: |
-          unzip AnimePlay_Parte4_Completo.zip -d proyecto
-
       - name: Comprobar archivos
         run: |
-          ls -la proyecto/AnimePlay_Parte1
-          ls proyecto/AnimePlay_Parte1/app
+          ls -la
+          ls -la AnimePlay_Parte1
+          ls -la AnimePlay_Parte1/app
 
       - name: Compilar APK
         run: |
-          cd proyecto/AnimePlay_Parte1
+          cd AnimePlay_Parte1
           gradle assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: AnimePlay-APK
-          path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
+          path: AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
