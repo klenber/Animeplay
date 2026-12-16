@@ -1,4 +1,4 @@
-herename: AnimePlay APK
+name: AnimePlay APK
 
 on:
   workflow_dispatch:
