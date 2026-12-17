@@ -26,13 +26,18 @@ jobs:
           gradle-version: '8.9'
 
       - name: Comprobar ZIP
-        run: test -f AnimePlay_Parte8_ULTRA.zip
+        run: |
+          echo "Archivos disponibles:"
+          ls -lah
+          test -f AnimePlay_Parte9_ULTRA.zip
 
       - name: Descomprimir proyecto
-        run: unzip -q AnimePlay_Parte8_ULTRA.zip -d proyecto
+        run: unzip -q AnimePlay_Parte9_ULTRA.zip -d proyecto
 
       - name: Comprobar estructura
-        run: test -f proyecto/AnimePlay_Parte1/settings.gradle.kts
+        run: |
+          find proyecto -name settings.gradle.kts
+          test -f proyecto/AnimePlay_Parte1/settings.gradle.kts
 
       - name: Compilar APK
         run: |
@@ -42,5 +47,5 @@ jobs:
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: AnimePlay-0.8.0-APK
+          name: AnimePlay-0.9-ULTRA
           path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
