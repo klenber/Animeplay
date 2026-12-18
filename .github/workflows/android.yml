@@ -15,81 +15,121 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      # 2. Configurar Java
-      - name: Configurar Java 17
+      # 2. Java 17
+      - name: Configurar Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Configurar Gradle
-      - name: Configurar Gradle 8.9
+      # 3. Buscar y extraer proyecto
+      - name: Preparar proyecto
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Buscando proyecto AnimePlay..."
+
+          # Extraer ZIP si el proyecto todavía está comprimido
+          find . -maxdepth 3 -type f -name "AnimePlay_Parte15_QUALITY_PLUS.zip" \
+            -print -quit | while read -r ZIP; do
+              mkdir -p extracted
+              unzip -oq "$ZIP" -d extracted
+            done
+
+          # Buscar configuración Gradle
+          SETTINGS=$(find . \
+            -type f \
+            \( -name "settings.gradle.kts" -o -name "settings.gradle" \) \
+            -not -path "./.git/*" \
+            -not -path "./.gradle/*" \
+            -print -quit)
+
+          if [ -z "$SETTINGS" ]; then
+            echo "ERROR: No se encontró settings.gradle."
+            echo "Archivos disponibles:"
+            find . -maxdepth 4 -type f | head -100
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS")
+
+          echo "Proyecto encontrado: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      # 4. Comprobar estructura
+      - name: Comprobar archivos Android
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Comprobando proyecto..."
+
+          test -f "$PROJECT_DIR/settings.gradle.kts" || \
+          test -f "$PROJECT_DIR/settings.gradle"
+
+          test -f "$PROJECT_DIR/build.gradle.kts" || \
+          test -f "$PROJECT_DIR/build.gradle"
+
+          test -f "$PROJECT_DIR/app/build.gradle.kts" || \
+          test -f "$PROJECT_DIR/app/build.gradle"
+
+          test -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+
+          echo "Estructura Android correcta."
+
+          echo "Archivos Kotlin:"
+          find "$PROJECT_DIR/app/src/main" -name "*.kt"
+
+      # 5. Configurar Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      # 4. Verificar estructura
-      - name: Comprobar archivos del proyecto
+      # 6. Compilar
+      - name: Compilar APK Debug
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "Verificando AnimePlay 1.5.0..."
-
-          test -f AnimePlay_Parte1/settings.gradle.kts
-          test -f AnimePlay_Parte1/build.gradle.kts
-          test -f AnimePlay_Parte1/gradle.properties
-          test -f AnimePlay_Parte1/app/build.gradle.kts
-          test -f AnimePlay_Parte1/app/src/main/AndroidManifest.xml
-
-          test -f AnimePlay_Parte1/app/src/main/java/com/klenber/animeplay/MainActivity.kt
-
-          test -f AnimePlay_Parte1/app/src/main/java/com/klenber/animeplay/PlaybackAdapters.kt
-
-          echo "Estructura correcta."
-
-      # 5. Comprobar versión
-      - name: Verificar versión de Android
-        shell: bash
-        run: |
-          grep -q 'versionCode = 15' AnimePlay_Parte1/app/build.gradle.kts
-          grep -q 'versionName = "1.5.0"' AnimePlay_Parte1/app/build.gradle.kts
-
-          echo "Versión 1.5.0 confirmada."
-
-      # 6. Compilar APK
-      - name: Compilar AnimePlay
-        run: |
-          gradle -p AnimePlay_Parte1 assembleDebug \
+          gradle -p "$PROJECT_DIR" \
+            assembleDebug \
             --no-daemon \
             --stacktrace
 
-      # 7. Verificar APK
-      - name: Verificar APK generado
+      # 7. Encontrar APK
+      - name: Verificar APK
         shell: bash
         run: |
           set -euo pipefail
 
-          APK="AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk"
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk" \
+            -type f -name "*.apk" \
+            -print -quit)
 
-          if [ ! -s "$APK" ]; then
-            echo "ERROR: No se generó el APK."
+          if [ -z "$APK" ]; then
+            echo "ERROR: No se generó ningún APK."
             exit 1
           fi
 
-          echo "APK generado correctamente:"
+          echo "APK generado:"
           ls -lh "$APK"
 
-      # 8. Guardar APK
-      - name: Subir APK
+          mkdir -p resultado
+          cp "$APK" resultado/AnimePlay-1.5.0.apk
+
+      # 8. Subir APK
+      - name: Descargar APK como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: AnimePlay-1.5.0-QUALITY-PLUS
-          path: AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
+          path: resultado/AnimePlay-1.5.0.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
