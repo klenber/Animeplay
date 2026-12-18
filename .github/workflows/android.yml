@@ -23,7 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-    
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -49,8 +48,7 @@ jobs:
         run: |
           echo "Buscando proyecto Gradle..."
 
-          find proyecto -name settings.gradle.kts \
-            -o -name settings.gradle
+          find proyecto \( -name settings.gradle.kts -o -name settings.gradle \)
 
           if [ -f proyecto/AnimePlay_Parte1/settings.gradle.kts ]; then
             echo "PROJECT_DIR=proyecto/AnimePlay_Parte1" >> $GITHUB_ENV
@@ -71,6 +69,8 @@ jobs:
 
           test -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
 
+          echo "Estructura Android correcta."
+
       - name: Compilar APK Debug
         run: |
           cd "$PROJECT_DIR"
@@ -85,9 +85,14 @@ jobs:
             exit 1
           fi
 
+          echo "APK generado correctamente:"
           ls -lh "$APK"
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: AnimePlay-1.3.0-ANIM
+          name: AnimePlay-1.3.0-ANIMES
+          path: proyecto/AnimePlay_Parte1/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 14
